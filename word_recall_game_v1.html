@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Word Recall Game</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --bad: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .app {
+      width: 100%;
+      max-width: 680px;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0,0,0,.35);
+    }
+    h1 { margin: 0 0 6px; font-size: 1.6rem; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 18px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    select, input, button {
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,.15);
+      background: #0f172a;
+      color: var(--text);
+      padding: 10px 14px;
+      font-size: 0.95rem;
+    }
+    button { cursor: pointer; font-weight: 600; }
+    button.primary { background: var(--accent); color: #0f172a; border: none; }
+    .card {
+      background: #0f172a;
+      border-radius: 12px;
+      padding: 20px;
+      margin: 14px 0;
+    }
+    .prompt { font-size: 1.35rem; font-weight: 700; margin-bottom: 12px; }
+    .options { display: grid; gap: 10px; }
+    .opt { text-align: left; }
+    .status { min-height: 24px; font-weight: 600; margin-top: 10px; }
+    .ok { color: var(--ok); }
+    .bad { color: var(--bad); }
+    .stats { display: flex; gap: 16px; color: var(--muted); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Word Recall Game</h1>
+    <div class="sub">AN ARTIFICAL INTELIGENCE PRODUCT WITH IEADS FROM HA TRUNG QUOC</div>
+
+    <div class="row">
+      <select id="topicSelect"></select>
+      <select id="modeSelect">
+        <option value="mcq">Multiple Choice</option>
+        <option value="fill">Fill in the Blank</option>
+      </select>
+      <button class="primary" id="nextBtn">Next Question</button>
+    </div>
+
+    <div class="stats">
+      <div>Score: <strong id="score">0</strong></div>
+      <div>Streak: <strong id="streak">0</strong></div>
+    </div>
+
+    <div class="card">
+      <div class="prompt" id="prompt">Loading...</div>
+      <div id="answerArea"></div>
+      <div class="status" id="status"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "word_recall_topics_v1";
+    const defaultTopics = {
+      "General C1": [
+        { word: "ubiquitous", meaning: "present, appearing, or found everywhere" },
+        { word: "mitigate", meaning: "make less severe, serious, or painful" },
+        { word: "resilient", meaning: "able to withstand or recover quickly from difficult conditions" },
+        { word: "ambiguous", meaning: "open to more than one interpretation" }
+      ]
+    };
+
+    function loadTopics() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultTopics;
+        const parsed = JSON.parse(raw);
+        return Object.keys(parsed).length ? parsed : defaultTopics;
+      } catch {
+        return defaultTopics;
+      }
+    }
+
+    let topics = loadTopics();
+    let score = 0, streak = 0, current = null;
+
+    const topicSelect = document.getElementById("topicSelect");
+    const modeSelect = document.getElementById("modeSelect");
+    const promptEl = document.getElementById("prompt");
+    const answerArea = document.getElementById("answerArea");
+    const statusEl = document.getElementById("status");
+    const scoreEl = document.getElementById("score");
+    const streakEl = document.getElementById("streak");
+
+    function renderTopicOptions() {
+      topicSelect.innerHTML = Object.keys(topics)
+        .map(t => `<option value="${t}">${t}</option>`).join("");
+    }
+
+    function pickQuestion() {
+      const t = topicSelect.value || Object.keys(topics)[0];
+      const list = topics[t] || [];
+      if (!list.length) return;
+      current = list[Math.floor(Math.random() * list.length)];
+      statusEl.textContent = "";
+      statusEl.className = "status";
+      promptEl.textContent = current.meaning;
+
+      if (modeSelect.value === "mcq") {
+        const pool = Object.values(topics).flat().map(x => x.word);
+        const choices = new Set([current.word]);
+        while (choices.size < Math.min(4, pool.length)) {
+          choices.add(pool[Math.floor(Math.random() * pool.length)]);
+        }
+        const arr = Array.from(choices).sort(() => Math.random() - 0.5);
+        answerArea.innerHTML = `<div class="options">${
+          arr.map(w => `<button class="opt" data-w="${w}">${w}</button>`).join("")
+        }</div>`;
+        answerArea.querySelectorAll(".opt").forEach(btn => {
+          btn.onclick = () => checkAnswer(btn.dataset.w);
+        });
+      } else {
+        answerArea.innerHTML = `
+          <div class="row" style="margin:0">
+            <input id="fillInput" placeholder="Type the word..." autocomplete="off" />
+            <button class="primary" id="submitFill">Check</button>
+          </div>`;
+        const inp = document.getElementById("fillInput");
+        const sub = document.getElementById("submitFill");
+        sub.onclick = () => checkAnswer(inp.value.trim());
+        inp.onkeydown = (e) => { if (e.key === "Enter") checkAnswer(inp.value.trim()); };
+        inp.focus();
+      }
+    }
+
+    function checkAnswer(ans) {
+      if (!current) return;
+      if (ans.toLowerCase() === current.word.toLowerCase()) {
+        score += 10;
+        streak += 1;
+        statusEl.textContent = `Correct! (${current.word})`;
+        statusEl.className = "status ok";
+      } else {
+        streak = 0;
+        statusEl.textContent = `Not quite — answer: ${current.word}`;
+        statusEl.className = "status bad";
+      }
+      scoreEl.textContent = score;
+      streakEl.textContent = streak;
+    }
+
+    document.getElementById("nextBtn").onclick = pickQuestion;
+    topicSelect.onchange = pickQuestion;
+    modeSelect.onchange = pickQuestion;
+
+    renderTopicOptions();
+    pickQuestion();
+  </script>
+</body>
+</html>
