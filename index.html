@@ -7,1010 +7,127 @@
   <style>
     :root {
       --mu-red: #da291c;
-      --mu-red-dark: #8b0000;
       --mu-gold: #fbe122;
       --mu-amber: #f59e0b;
       --bg-dark: #0a0404;
-      --card-bg: rgba(20, 10, 10, 0.88);
-      --card-border: rgba(218, 41, 28, 0.35);
+      --card-bg: rgba(20, 10, 10, 0.9);
+      --card-border: rgba(218, 41, 28, 0.38);
       --text-main: #ffffff;
       --text-sub: #b3b3b3;
-      --text-muted: #7f7f7f;
+      --text-muted: #808080;
       --success: #22c55e;
       --danger: #ef4444;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
-      background-color: var(--bg-dark);
-      background-image:
-        radial-gradient(circle at 18% 15%, rgba(160, 0, 0, 0.35) 0%, transparent 45%),
-        radial-gradient(circle at 82% 85%, rgba(180, 110, 0, 0.14) 0%, transparent 50%);
+      background: radial-gradient(circle at 18% 15%, rgba(160, 0, 0, 0.35) 0%, transparent 45%),
+                  radial-gradient(circle at 82% 85%, rgba(180, 110, 0, 0.14) 0%, transparent 50%),
+                  var(--bg-dark);
       color: var(--text-main);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       overflow-x: hidden;
-      position: relative;
     }
-
-    /* Watermark nền sử dụng logo.png */
     body::before {
       content: "";
       position: fixed;
-      top: 52%;
-      left: 50%;
-      width: 560px;
-      height: 560px;
+      top: 52%; left: 50%;
+      width: 540px; height: 540px;
       transform: translate(-50%, -50%);
-      background-image: url("./logo.png");
-      background-size: contain;
-      background-repeat: no-repeat;
-      background-position: center;
+      background: url("./logo.png") center/contain no-repeat;
       opacity: 0.06;
       pointer-events: none;
       z-index: 0;
     }
-
-    /* Header */
     header {
-      position: relative;
-      z-index: 10;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      position: relative; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
       padding: 14px 28px;
-      background: rgba(12, 4, 4, 0.85);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(12, 4, 4, 0.88);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
     }
+    .brand { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+    .brand-logo { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid var(--mu-amber); }
+    .brand h1 { font-size: 1.05rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .badge-red { background: linear-gradient(135deg, var(--mu-red), #b91c1c); color: #fff; font-size: 0.65rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+    .brand p { font-size: 0.72rem; color: var(--text-sub); }
+    .header-actions { display: flex; gap: 10px; }
+    .btn-pill { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid rgba(255,255,255,0.14); padding: 8px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+    .btn-pill:hover { background: rgba(255,255,255,0.16); }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      cursor: pointer;
-    }
+    main { position: relative; z-index: 5; flex: 1; width: 100%; max-width: 1120px; margin: 0 auto; padding: 36px 20px 60px; }
+    .view { display: none; width: 100%; }
+    .view.active { display: flex; flex-direction: column; align-items: center; }
 
-    .brand-logo {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 2px solid var(--mu-amber);
-      box-shadow: 0 0 12px rgba(245, 158, 11, 0.35);
-    }
-
-    .brand-text h1 {
-      font-size: 1.05rem;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .badge-red {
-      background: linear-gradient(135deg, var(--mu-red), #b91c1c);
-      color: #fff;
-      font-size: 0.65rem;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-      letter-spacing: 0.5px;
-    }
-
-    .brand-text p {
-      font-size: 0.72rem;
-      color: var(--text-sub);
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .btn-pill {
-      background: rgba(255, 255, 255, 0.08);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .btn-pill:hover {
-      background: rgba(255, 255, 255, 0.16);
-    }
-
-    /* Main Container */
-    main {
-      position: relative;
-      z-index: 5;
-      flex: 1;
-      width: 100%;
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 36px 20px 60px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .view {
-      display: none;
-      width: 100%;
-      animation: fadeIn 0.25s ease;
-    }
-
-    .view.active {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Home View */
-    .hero-logo {
-      width: 116px;
-      height: 116px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 3px solid var(--mu-gold);
-      box-shadow: 0 0 32px rgba(218, 41, 28, 0.5), 0 0 14px rgba(251, 225, 34, 0.35);
-      margin-bottom: 20px;
-    }
-
-    .hero-title {
-      font-size: clamp(2rem, 4.5vw, 3rem);
-      font-weight: 900;
-      text-align: center;
-      line-height: 1.2;
-      margin-bottom: 12px;
-    }
-
+    .hero-logo { width: 114px; height: 114px; border-radius: 50%; object-fit: cover; border: 3px solid var(--mu-gold); margin-bottom: 18px; }
+    .hero-title { font-size: clamp(2rem, 4.5vw, 2.9rem); font-weight: 900; text-align: center; margin-bottom: 12px; }
     .hero-title .gold { color: var(--mu-gold); }
     .hero-title .red { color: var(--mu-red); }
+    .tagline-pill { background: rgba(245,158,11,0.14); border: 1px solid rgba(245,158,11,0.45); color: var(--mu-gold); font-size: 0.72rem; font-weight: 700; padding: 6px 16px; border-radius: 999px; margin-bottom: 14px; }
+    .hero-sub { color: var(--text-sub); text-align: center; max-width: 620px; margin-bottom: 34px; line-height: 1.5; }
 
-    .tagline-pill {
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      color: var(--mu-gold);
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.6px;
-      padding: 6px 16px;
-      border-radius: 999px;
-      margin-bottom: 14px;
-      text-align: center;
-    }
+    .mode-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; width: 100%; max-width: 780px; }
+    .mode-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 20px; padding: 26px; display: flex; flex-direction: column; justify-content: space-between; }
+    .mode-card.amber { border-color: rgba(245,158,11,0.35); }
+    .mode-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .mode-icon { width: 44px; height: 44px; border-radius: 12px; background: rgba(218,41,28,0.16); display: grid; place-items: center; font-size: 1.3rem; }
+    .mode-card.amber .mode-icon { background: rgba(245,158,11,0.16); }
+    .mode-badge { font-size: 0.7rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: rgba(245,158,11,0.14); color: var(--mu-gold); border: 1px solid rgba(245,158,11,0.35); }
+    .mode-card h2 { font-size: 1.35rem; margin-bottom: 8px; }
+    .mode-card p { color: var(--text-sub); font-size: 0.9rem; line-height: 1.5; margin-bottom: 20px; }
+    .mode-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 0.78rem; color: var(--text-muted); }
 
-    .hero-sub {
-      color: var(--text-sub);
-      font-size: 0.96rem;
-      text-align: center;
-      max-width: 620px;
-      margin-bottom: 36px;
-      line-height: 1.5;
-    }
+    .btn-primary { background: linear-gradient(135deg, var(--mu-red), #b91c1c); color: #fff; border: none; padding: 10px 18px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+    .btn-amber { background: linear-gradient(135deg, #f59e0b, #d97706); color: #111; border: none; padding: 10px 18px; border-radius: 10px; font-weight: 800; cursor: pointer; }
+    .btn-ghost { background: rgba(255,255,255,0.07); color: #fff; border: 1px solid rgba(255,255,255,0.15); padding: 7px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
 
-    .mode-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 22px;
-      width: 100%;
-      max-width: 780px;
-    }
+    .topic-shell, .play-shell { width: 100%; background: var(--card-bg); border: 1px solid rgba(218,41,28,0.45); border-radius: 22px; padding: 28px; }
+    .play-shell { max-width: 720px; }
+    .topic-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+    .topic-header h2 { font-size: 1.7rem; font-weight: 900; margin-top: 8px; }
+    .topic-header p { color: var(--text-sub); font-size: 0.9rem; margin-top: 4px; }
 
-    .mode-card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 20px;
-      padding: 26px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
-    }
+    .sync-box { background: rgba(0,0,0,0.35); border: 1px solid rgba(245,158,11,0.28); border-radius: 14px; padding: 14px; margin-bottom: 24px; }
+    .sync-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .sync-input { flex: 1; min-width: 240px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; padding: 10px 14px; color: #fff; font-size: 0.86rem; }
+    .sync-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .sync-note { font-size: 0.78rem; color: var(--text-muted); margin-left: 6px; }
 
-    .mode-card:hover {
-      transform: translateY(-4px);
-      border-color: var(--mu-red);
-      box-shadow: 0 12px 30px rgba(218, 41, 28, 0.2);
-    }
+    .topic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .topic-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; min-height: 175px; }
+    .topic-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .topic-tag { font-size: 0.68rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,0.1); color: #d4d4d4; }
+    .topic-tag.custom { background: rgba(245,158,11,0.18); color: var(--mu-gold); }
+    .topic-card h3 { font-size: 1.12rem; margin-bottom: 6px; }
+    .topic-card p { font-size: 0.84rem; color: var(--text-sub); margin-bottom: 14px; }
+    .topic-card-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .word-count { font-size: 0.82rem; font-weight: 800; color: var(--mu-gold); }
 
-    .mode-card.amber {
-      border-color: rgba(245, 158, 11, 0.35);
-    }
+    .play-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 10px; flex-wrap: wrap; }
+    .progress-bar { width: 100%; height: 8px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; margin-bottom: 22px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--mu-red), var(--mu-gold)); width: 0%; }
+    .question-box { text-align: center; margin-bottom: 22px; }
+    .question-label { font-size: 0.78rem; color: var(--mu-gold); font-weight: 700; margin-bottom: 8px; }
+    .question-word { font-size: clamp(1.8rem, 4vw, 2.4rem); font-weight: 900; margin-bottom: 8px; }
+    .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .option-btn { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 14px 16px; color: #fff; font-size: 0.96rem; font-weight: 600; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 10px; }
+    .option-btn.correct { background: rgba(34,197,94,0.2); border-color: var(--success); }
+    .option-btn.wrong { background: rgba(239,68,68,0.2); border-color: var(--danger); }
+    .fill-input { width: 100%; background: rgba(0,0,0,0.45); border: 2px solid rgba(245,158,11,0.45); border-radius: 12px; padding: 14px 16px; color: #fff; font-size: 1.2rem; font-weight: 700; text-align: center; margin-bottom: 14px; }
+    .feedback-msg { min-height: 24px; text-align: center; font-weight: 700; margin-top: 12px; }
 
-    .mode-card.amber:hover {
-      border-color: var(--mu-amber);
-      box-shadow: 0 12px 30px rgba(245, 158, 11, 0.18);
-    }
-
-    .mode-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-    }
-
-    .mode-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: rgba(218, 41, 28, 0.16);
-      display: grid;
-      place-items: center;
-      font-size: 1.35rem;
-    }
-
-    .mode-card.amber .mode-icon {
-      background: rgba(245, 158, 11, 0.16);
-    }
-
-    .mode-badge {
-      font-size: 0.7rem;
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(245, 158, 11, 0.14);
-      color: var(--mu-gold);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-    }
-
-    .mode-card h2 {
-      font-size: 1.35rem;
-      margin-bottom: 8px;
-    }
-
-    .mode-card p {
-      color: var(--text-sub);
-      font-size: 0.9rem;
-      line-height: 1.5;
-      margin-bottom: 20px;
-    }
-
-    .mode-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding-top: 14px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .mode-footer span {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--mu-red), #b91c1c);
-      color: #fff;
-      border: none;
-      padding: 10px 18px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 0.88rem;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .btn-primary:hover { filter: brightness(1.12); }
-
-    .btn-amber {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      color: #111;
-      border: none;
-      padding: 10px 18px;
-      border-radius: 10px;
-      font-weight: 800;
-      font-size: 0.88rem;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .btn-amber:hover { filter: brightness(1.1); }
-
-    /* Topic Selection Card (Giống hệt giao diện cũ) */
-    .topic-shell {
-      width: 100%;
-      background: var(--card-bg);
-      border: 1px solid rgba(218, 41, 28, 0.45);
-      border-radius: 22px;
-      padding: 28px;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
-    }
-
-    .topic-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 16px;
-      flex-wrap: wrap;
-      margin-bottom: 18px;
-    }
-
-    .topic-header h2 {
-      font-size: 1.75rem;
-      font-weight: 900;
-      margin-top: 8px;
-    }
-
-    .topic-header p {
-      color: var(--text-sub);
-      font-size: 0.9rem;
-      margin-top: 4px;
-    }
-
-    .sync-box {
-      background: rgba(0, 0, 0, 0.35);
-      border: 1px solid rgba(245, 158, 11, 0.28);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 24px;
-    }
-
-    .sync-row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-    }
-
-    .sync-input {
-      flex: 1;
-      min-width: 240px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 10px;
-      padding: 10px 14px;
-      color: #fff;
-      font-size: 0.86rem;
-      outline: none;
-    }
-
-    .sync-input:focus {
-      border-color: var(--mu-amber);
-    }
-
-    .sync-actions {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .btn-ghost {
-      background: rgba(255, 255, 255, 0.07);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-ghost:hover { background: rgba(255, 255, 255, 0.15); }
-
-    .sync-note {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-left: 6px;
-    }
-
-    .topic-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 16px;
-    }
-
-    .topic-card {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 16px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-height: 180px;
-      transition: 0.2s;
-    }
-
-    .topic-card:hover {
-      border-color: rgba(218, 41, 28, 0.65);
-      background: rgba(255, 255, 255, 0.06);
-    }
-
-    .topic-card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .topic-tag {
-      font-size: 0.68rem;
-      font-weight: 800;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.1);
-      color: #d4d4d4;
-    }
-
-    .topic-tag.custom {
-      background: rgba(245, 158, 11, 0.18);
-      color: var(--mu-gold);
-    }
-
-    .topic-card h3 {
-      font-size: 1.15rem;
-      margin-bottom: 6px;
-    }
-
-    .topic-card p {
-      font-size: 0.84rem;
-      color: var(--text-sub);
-      line-height: 1.45;
-      margin-bottom: 16px;
-    }
-
-    .topic-card-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .word-count {
-      font-size: 0.82rem;
-      font-weight: 800;
-      color: var(--mu-gold);
-    }
-
-    /* Play View (Quiz & Fill) */
-    .play-shell {
-      width: 100%;
-      max-width: 720px;
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 22px;
-      padding: 28px;
-    }
-
-    .play-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .progress-bar {
-      width: 100%;
-      height: 8px;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 24px;
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--mu-red), var(--mu-gold));
-      width: 0%;
-      transition: width 0.25s ease;
-    }
-
-    .question-box {
-      text-align: center;
-      margin-bottom: 24px;
-    }
-
-    .question-label {
-      font-size: 0.78rem;
-      color: var(--mu-gold);
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      margin-bottom: 8px;
-    }
-
-    .question-word {
-      font-size: clamp(1.8rem, 4vw, 2.5rem);
-      font-weight: 900;
-      margin-bottom: 8px;
-    }
-
-    .options-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 12px;
-    }
-
-    .option-btn {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 12px;
-      padding: 14px 16px;
-      color: #fff;
-      font-size: 0.96rem;
-      font-weight: 600;
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      transition: 0.15s;
-    }
-
-    .option-btn:hover:not(:disabled) {
-      background: rgba(255, 255, 255, 0.12);
-      border-color: var(--mu-amber);
-    }
-
-    .option-btn.correct {
-      background: rgba(34, 197, 94, 0.2);
-      border-color: var(--success);
-      color: #bbf7d0;
-    }
-
-    .option-btn.wrong {
-      background: rgba(239, 68, 68, 0.2);
-      border-color: var(--danger);
-      color: #fecaca;
-    }
-
-    .fill-input {
-      width: 100%;
-      background: rgba(0, 0, 0, 0.45);
-      border: 2px solid rgba(245, 158, 11, 0.45);
-      border-radius: 12px;
-      padding: 14px 16px;
-      color: #fff;
-      font-size: 1.2rem;
-      font-weight: 700;
-      text-align: center;
-      outline: none;
-      margin-bottom: 14px;
-    }
-
-    .fill-input:focus { border-color: var(--mu-gold); }
-
-    .feedback-msg {
-      min-height: 24px;
-      text-align: center;
-      font-weight: 700;
-      margin-top: 12px;
-      font-size: 0.95rem;
-    }
-
-    /* Modal tạo chủ đề */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.78);
-      backdrop-filter: blur(6px);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 100; align-items: center; justify-content: center; padding: 16px; }
     .modal-backdrop.open { display: flex; }
-
-    .modal {
-      width: 100%;
-      max-width: 540px;
-      background: #140808;
-      border: 1px solid rgba(218, 41, 28, 0.5);
-      border-radius: 18px;
-      padding: 24px;
-    }
-
-    .modal h3 { margin-bottom: 14px; font-size: 1.25rem; }
-
+    .modal { width: 100%; max-width: 540px; background: #140808; border: 1px solid rgba(218,41,28,0.5); border-radius: 18px; padding: 24px; }
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 0.82rem; color: var(--text-sub); margin-bottom: 6px; }
-    .field input, .field textarea {
-      width: 100%;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 10px;
-      padding: 10px 12px;
-      color: #fff;
-      font-size: 0.9rem;
-      outline: none;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 22px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #1f2937;
-      color: #fff;
-      border: 1px solid var(--mu-gold);
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      z-index: 200;
-      display: none;
-    }
+    .field input, .field textarea { width: 100%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.16); border-radius: 10px; padding: 10px 12px; color: #fff; }
+    .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: #1f2937; color: #fff; border: 1px solid var(--mu-gold); padding: 10px 18px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; z-index: 200; display: none; }
   </style>
 </head>
 <body>
   <header>
     <div class="brand" onclick="goHome()">
-      <img class="brand-logo" src="./logo.png" alt="WordRecall Logo" onerror="this.style.display='none'" />
-      <div class="brand-text">
-        <h1>WordRecall <span class="badge-red">RED DEVILS</span></h1>
-        <p>Luyện từ vựng siêu tốc • Active Recall & Quiz</p>
-      </div>
-    </div>
-    <div class="header-actions">
-      <button class="btn-pill" id="soundToggle" onclick="toggleSound()">🔊 Âm thanh: Bật</button>
-      <button class="btn-pill" id="homeBtn" style="display:none;" onclick="goHome()">← Trang chủ</button>
-    </div>
-  </header>
+      <img
 
-  <main>
-    <!-- 1. MÀN HÌNH CHÍNH -->
-    <section id="view-home" class="view active">
-      <img class="hero-logo" src="./logo.png" alt="WordRecall Emblem" onerror="this.style.display='none'" />
-      <h2 class="hero-title">Chọn chế độ <span class="gold">chinh phục</span> <span class="red">từ vựng</span></h2>
-      <div class="tagline-pill">AN ARTIFICAL INTELIGENCE PRODUCT WITH IEADS FROM HA TRUNG QUOC</div>
-      <p class="hero-sub">
-        Luyện phản xạ chọn nhanh 4 đáp án A/B/C/D hoặc gõ nhớ sâu từng chữ cái với bộ chủ đề tự tạo và tự động lưu vĩnh viễn trên trình duyệt.
-      </p>
-
-      <div class="mode-grid">
-        <div class="mode-card">
-          <div>
-            <div class="mode-top">
-              <div class="mode-icon">⚡</div>
-              <span class="mode-badge">CHẾ ĐỘ 1</span>
-            </div>
-            <h2>Tạo Trắc Nghiệm</h2>
-            <p>Câu hỏi hiển thị nghĩa tiếng Anh / Việt cùng 4 đáp án <b>A, B, C, D</b> ngẫu nhiên từ chủ đề bạn chọn. Hỗ trợ phím tắt <b>A-D</b> hoặc <b>1-4</b>.</p>
-          </div>
-          <div class="mode-footer">
-            <span>Tự động lưu (localStorage)</span>
-            <button class="btn-primary" onclick="openTopics('quiz')">Vào Trắc Nghiệm →</button>
-          </div>
-        </div>
-
-        <div class="mode-card amber">
-          <div>
-            <div class="mode-top">
-              <div class="mode-icon">⌨️</div>
-              <span class="mode-badge">CHẾ ĐỘ 2</span>
-            </div>
-            <h2>Điền Từ Nhanh</h2>
-            <p>Chế độ gõ phím nhanh (<b>Active Recall</b>) với ô gợi ý từng chữ cái (<b>Alt+H</b>) giúp ghi nhớ chính tả và nghĩa sâu hơn.</p>
-          </div>
-          <div class="mode-footer">
-            <span>Dùng chung mọi chủ đề</span>
-            <button class="btn-amber" onclick="openTopics('fill')">Vào Điền Từ →</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2. MÀN HÌNH CHỌN CHỦ ĐỀ -->
-    <section id="view-topics" class="view">
-      <div class="topic-shell">
-        <div class="topic-header">
-          <div>
-            <span class="mode-badge" id="topicModeBadge">TRẮC NGHIỆM</span>
-            <h2 id="topicModeTitle">Chọn chủ đề Trắc Nghiệm (A/B/C/D)</h2>
-            <p>Tự chọn chủ đề muốn ôn tập hoặc tạo mới. Dữ liệu đồng bộ dùng chung cho cả 2 chế độ.</p>
-          </div>
-          <button class="btn-primary" onclick="openModal()">+ Tạo chủ đề mới</button>
-        </div>
-
-        <div class="sync-box">
-          <div class="sync-row">
-            <input type="url" id="sheetUrlInput" class="sync-input" placeholder="Dán link Google Sheets CSV (Xuất bản lên web → .csv, 4 cột: topic, word, vi, en)..." />
-            <button class="btn-amber" onclick="syncGoogleSheet()">📊 Lưu & Đồng bộ Sheets</button>
-          </div>
-          <div class="sync-actions">
-            <button class="btn-ghost" onclick="copyJson()">📋 Copy JSON</button>
-            <button class="btn-ghost" onclick="exportJson()">📥 Xuất topics.json</button>
-            <label class="btn-ghost" style="cursor:pointer;">
-              📤 Nhập topics.json
-              <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" onchange="importJson(event)" />
-            </label>
-            <span class="sync-note" id="storageStatus">✅ Tự động lưu vĩnh viễn trên trình duyệt.</span>
-          </div>
-        </div>
-
-        <div class="topic-grid" id="topicGrid"></div>
-      </div>
-    </section>
-
-    <!-- 3. MÀN HÌNH CHƠI (QUIZ & FILL) -->
-    <section id="view-play" class="view">
-      <div class="play-shell">
-        <div class="play-top">
-          <button class="btn-ghost" onclick="exitPlayMode()">← Quay lại chọn chủ đề</button>
-          <div style="font-size:0.88rem; color:var(--mu-gold); font-weight:800;" id="playScore">Điểm: 0 / 0</div>
-        </div>
-        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
-
-        <div class="question-box">
-          <div class="question-label" id="questionLabel">Nghĩa tiếng Việt là:</div>
-          <div class="question-word" id="questionText">...</div>
-          <div style="font-size:0.86rem; color:var(--text-sub);" id="questionHint"></div>
-        </div>
-
-        <div id="quizArea" class="options-grid" style="display:none;"></div>
-
-        <div id="fillArea" style="display:none; text-align:center;">
-          <input type="text" id="fillInput" class="fill-input" placeholder="Gõ từ tiếng Anh rồi nhấn Enter..." autocomplete="off" />
-          <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
-            <button class="btn-ghost" onclick="showFillHint()">💡 Gợi ý (Alt+H)</button>
-            <button class="btn-amber" onclick="checkFillAnswer()">Kiểm tra →</button>
-          </div>
-        </div>
-
-        <div class="feedback-msg" id="feedbackMsg"></div>
-      </div>
-    </section>
-  </main>
-
-  <!-- Modal tạo chủ đề -->
-  <div class="modal-backdrop" id="topicModal">
-    <div class="modal">
-      <h3>+ Tạo chủ đề mới</h3>
-      <div class="field">
-        <label>Tên chủ đề</label>
-        <input type="text" id="newTopicName" placeholder="VD: IELTS Writing Task 2" />
-      </div>
-      <div class="field">
-        <label>Mô tả ngắn</label>
-        <input type="text" id="newTopicDesc" placeholder="VD: Từ vựng học thuật chủ đề giáo dục" />
-      </div>
-      <div class="field">
-        <label>Danh sách từ (mỗi dòng 1 từ theo dạng: <b>english | tiếng việt</b>)</label>
-        <textarea id="newTopicWords" rows="6" placeholder="resilient | kiên cường
-breakthrough | bước đột phá
-momentum | đà tiến triển"></textarea>
-      </div>
-      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
-        <button class="btn-ghost" onclick="closeModal()">Hủy</button>
-        <button class="btn-primary" onclick="saveNewTopic()">Lưu chủ đề</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="toast" id="toast"></div>
-
-  <script>
-    const STORAGE_KEY = "wordrecall_mu_data_v1";
-    const SHEET_KEY = "wordrecall_mu_sheet_url_v1";
-
-    const DEFAULT_TOPICS = [
-      {
-        id: "ielts",
-        name: "IELTS & Học thuật",
-        desc: "Từ vựng học thuật thường gặp trong bài đọc và viết IELTS.",
-        icon: "🎓",
-        isDefault: true,
-        words: [
-          { word: "ubiquitous", vi: "phổ biến khắp nơi" },
-          { word: "mitigate", vi: "giảm thiểu, làm dịu" },
-          { word: "resilient", vi: "kiên cường, hồi phục nhanh" },
-          { word: "ambiguous", vi: "mơ hồ, không rõ ràng" },
-          { word: "lucrative", vi: "sinh lời cao" },
-          { word: "pragmatic", vi: "thực tế, thực dụng" },
-          { word: "inevitable", vi: "không thể tránh khỏi" },
-          { word: "deteriorate", vi: "xấu đi, suy giảm" },
-          { word: "catalyst", vi: "chất xúc tác" },
-          { word: "comprehensive", vi: "toàn diện" }
-        ]
-      },
-      {
-        id: "daily",
-        name: "Giao tiếp hàng ngày",
-        desc: "Từ vựng thông dụng để phản xạ nhanh trong hội thoại.",
-        icon: "💬",
-        isDefault: true,
-        words: [
-          { word: "appreciate", vi: "trân trọng, cảm kích" },
-          { word: "confident", vi: "tự tin" },
-          { word: "reliable", vi: "đáng tin cậy" },
-          { word: "schedule", vi: "lịch trình" },
-          { word: "convenient", vi: "tiện lợi" },
-          { word: "recommend", vi: "gợi ý, đề xuất" }
-        ]
-      },
-      {
-        id: "football",
-        name: "Bóng đá & Thể thao",
-        desc: "Thuật ngữ sân cỏ đậm chất Quỷ Đỏ Old Trafford.",
-        icon: "⚽",
-        isDefault: true,
-        words: [
-          { word: "counter-attack", vi: "phản công" },
-          { word: "midfielder", vi: "tiền vệ" },
-          { word: "possession", vi: "kiểm soát bóng" },
-          { word: "substitution", vi: "sự thay người" },
-          { word: "penalty", vi: "quả phạt đền" },
-          { word: "tactics", vi: "chiến thuật" }
-        ]
-      }
-    ];
-
-    let topics = [];
-    let currentMode = "quiz"; // 'quiz' | 'fill'
-    let activeQueue = [];
-    let currentIndex = 0;
-    let score = 0;
-    let soundEnabled = true;
-    let hintLevel = 0;
-    let pendingTimers = [];
-    let audioCtx = null;
-
-    function clearPendingTimers() {
-      while (pendingTimers.length > 0) {
-        clearTimeout(pendingTimers.pop());
-      }
-    }
-
-    function safeTimeout(fn, ms) {
-      const id = setTimeout(() => {
-        pendingTimers = pendingTimers.filter(t => t !== id);
-        fn();
-      }, ms);
-      pendingTimers.push(id);
-    }
-
-    function playBeep(type) {
-      if (!soundEnabled) return;
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.frequency.value = type === "ok" ? 660 : 220;
-        gain.gain.value = 0.08;
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.12);
-      } catch (e) {}
-    }
-
-    function toggleSound() {
-      soundEnabled = !soundEnabled;
-      document.getElementById("soundToggle").textContent = soundEnabled ? "🔊 Âm thanh: Bật" : "🔇 Âm thanh: Tắt";
-    }
-
-    function toast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.style.display = "block";
-      safeTimeout(() => { el.style.display = "none"; }, 2400);
-    }
-
-    function loadData() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            topics = parsed;
-            return;
-          }
-        }
-      } catch (e) {
-        document.getElementById("storageStatus").textContent = "⚠️ Trình duyệt đang chặn localStorage.";
-      }
-      topics = JSON.parse(JSON.stringify(DEFAULT_TOPICS));
-      saveData();
-    }
-
-    function saveData() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(topics));
-        document.getElementById("storageStatus").textContent = "✅ Đã tự động lưu vĩnh viễn trên trình duyệt.";
-      } catch (e) {
-        document.getElementById("storageStatus").textContent = "⚠️ Không thể lưu (kiểm tra chế độ ẩn danh / iframe).";
-      }
-    }
-
-    function switchView(id) {
-      clearPendingTimers();
-      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-      document.getElementById(id).classList.add("active");
-      document.getElementById("homeBtn").style.display = id === "view-home" ? "none" : "inline-block";
-    }
-
-    function goHome() {
-      clearPendingTimers();
-      switchView("view-home");
-    }
-
-    function openTopics(mode) {
-      currentMode = mode;
-      document.getElementById("topicModeBadge").textContent = mode === "quiz" ? "TRẮC NGHIỆM" : "ĐIỀN TỪ NHANH";
-      document.getElementById("topicModeTitle").textContent =
-        mode === "quiz" ? "Chọn chủ đề Trắc Nghiệm (A/B/C/D)" : "Chọn chủ đề Điền Từ Nhanh";
-      const savedUrl = localStorage.getItem(SHEET_KEY) || "";
-      document.getElementById("sheetUrlInput").value = savedUrl;
-      renderTopics();
-      switchView("view-topics");
-    }
-
-    function renderTopics() {
-      const grid = document.getElementById("topicGrid");
-      grid.innerHTML = "";
-      topics.forEach(t => {
-        const card = document.createElement("div");
-        card.className = "topic-card";
-        card.innerHTML = `
-          <div>
-            <div class="topic-card-top">
-              <span style="font-size:1.35rem;">${t.icon || "📘"}</span>
-              <span class="topic-tag ${t.isDefault ? "" : "custom"}">${t.isDefault ? "MẶC ĐỊNH" : "TỰ TẠO"}</span>
-            </div>
-            <h3>${escapeHtml(t.name)}</h3>
-            <p>${escapeHtml(t.desc || "")}</p>
-          </div>
-          <div class="topic-card-footer">
-            <span class="word-count">${(t.words || []).length} từ</span>
-            <div style="display:flex; gap:6px;">
-              ${t.isDefault ? "" : `<button class="btn-ghost" onclick="deleteTopic('${t.id}')">Xóa</button>`}
-              <button class="btn-primary" onclick="startTopic('${t.id}')">Bắt đầu →</button>
-            </div>
-          </div>
-        `;
-        grid.appendChild(card);
-      });
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, s => ({
-        "&": "&", "<": "<", ">": ">", '"': """, "'": "'"
-      }[s]));
-    }
-
-    function deleteTopic(id) {
-      topics = topics.filter(t => t.id !== id);
-      saveData();
-      renderTopics();
-      toast("Đã xóa chủ đề");
-    }
-
-    function openModal() {
-      document.getElementById("topicModal").classList.add("open");
-    }
-
-    function closeModal() {
-      document.getElementById("topicModal").classList.remove("open");
-    }
-
-    function saveNewTopic() {
-      const name = document.getElementById("newTopicName").value.trim();
-      const desc = document.
-
-</body>
-</html>
